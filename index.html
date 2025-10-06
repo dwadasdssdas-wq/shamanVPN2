@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShamanVPN - Secure Connection</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4a6cf7;
+            --primary-dark: #3a5ce5;
+            --secondary: #2d3748;
+            --success: #10b981;
+            --danger: #ef4444;
+            --gray: #6b7280;
+            --light: #f8fafc;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            min-height: 100vh;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 30px 0;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            border-radius: 20px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(74, 108, 247, 0.3);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .status-card {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .connection-status {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .ip-address {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .connect-btn {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+        
+        .connect-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .connect-btn.connected {
+            background: var(--success);
+        }
+        
+        .server-selector {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .feature-card {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .referral-section {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .referral-title {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .referral-link {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 15px;
+            word-break: break-all;
+            font-size: 14px;
+        }
+        
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .share-btn {
+            flex: 1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            color: var(--gray);
+            font-size: 12px;
+            padding: 20px 0;
+        }
+        
+        .protocol-selector {
+            display: flex;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .protocol-option {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .protocol-option.active {
+            background: var(--primary);
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--success);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="notification" id="notification">Copied to clipboard!</div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo">S</div>
+            <h1>ShamanVPN</h1>
+            <div class="subtitle">Created by shamanpro666</div>
+        </div>
+        
+        <div class="status-card">
+            <div class="connection-status" id="connectionStatus">Disconnected</div>
+            <div class="ip-address" id="ipAddress">192.168.1.105</div>
+            
+            <select class="server-selector" id="serverSelector">
+                <option value="us">United States - New York</option>
+                <option value="uk">United Kingdom - London</option>
+                <option value="de">Germany - Frankfurt</option>
+                <option value="jp">Japan - Tokyo</option>
+                <option value="sg">Singapore</option>
+                <option value="au">Australia - Sydney</option>
+            </select>
+            
+            <div class="protocol-selector">
+                <div class="protocol-option active" data-protocol="wireguard">WireGuard</div>
+                <div class="protocol-option" data-protocol="openvpn">OpenVPN</div>
+            </div>
+            
+            <button class="connect-btn" id="connectBtn">
+                <span id="btnText">Connect VPN</span>
+            </button>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="downloadStat">0 MB</div>
+                    <div class="stat-label">Download</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="uploadStat">0 MB</div>
+                    <div class="stat-label">Upload</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="durationStat">00:00</div>
+                    <div class="stat-label">Duration</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                <div>Military Grade Encryption</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                <div>Ultra Fast Speed</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-infinity"></i></div>
+                <div>Unlimited Bandwidth</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-globe"></i></div>
+                <div>Global Servers</div>
+            </div>
+        </div>
+        
+        <div class="referral-section">
+            <div class="referral-title">Invite Friends & Earn</div>
+            <div class="referral-link" id="referralLink">https://shamanvpn.com/invite/shamanpro666</div>
+            <div class="share-buttons">
+                <button class="share-btn" id="copyBtn">
+                    <i class="fas fa-copy"></i> Copy
+                </button>
+                <button class="share-btn" id="shareBtn">
+                    <i class="fas fa-share-alt"></i> Share
+                </button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div>© 2023 ShamanVPN. All rights reserved.</div>
+            <div style="margin-top: 5px;">v2.4.1</div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        let isConnected = false;
+        let connectionTimer = null;
+        let statsInterval = null;
+        let startTime = null;
+        let downloadMB = 0;
+        let uploadMB = 0;
+        
+        // DOM elements
+        const connectBtn = document.getElementById('connectBtn');
+        const btnText = document.getElementById('btnText');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const ipAddress = document.getElementById('ipAddress');
+        const serverSelector = document.getElementById('serverSelector');
+        const downloadStat = document.getElementById('downloadStat');
+        const uploadStat = document.getElementById('uploadStat');
+        const durationStat = document.getElementById('durationStat');
+        const referralLink = document.getElementById('referralLink');
+        const copyBtn = document.getElementById('copyBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const notification = document.getElementById('notification');
+        const protocolOptions = document.querySelectorAll('.protocol-option');
+        
+        // Server IP mappings
+        const serverIPs = {
+            us: ['104.128.82.203', '192.251.70.12', '45.76.108.42'],
+            uk: ['78.129.203.95', '85.234.126.135', '31.24.224.30'],
+            de: ['95.217.84.229', '136.243.171.147', '144.76.96.138'],
+            jp: ['45.32.98.184', '45.76.92.114', '108.61.201.151'],
+            sg: ['45.76.115.239', '139.162.79.87', '128.199.179.249'],
+            au: ['45.76.109.90', '139.99.118.24', '45.76.97.185']
+        };
+        
+        // Original IP
+        const originalIP = '192.168.1.105';
+        
+        // Connect/disconnect handler
+        connectBtn.addEventListener('click', function() {
+            if (isConnected) {
+                disconnectVPN();
+            } else {
+                connectVPN();
+            }
+        });
+        
+        // Protocol selection
+        protocolOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                protocolOptions.forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // Copy referral link
+        copyBtn.addEventListener('click', function() {
+            navigator.clipboard.writeText(referralLink.textContent).then(() => {
+                showNotification('Referral link copied!');
+            });
+        });
+        
+        // Share referral link
+        shareBtn.addEventListener('click', function() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'ShamanVPN - Secure Connection',
+                    text: 'Check out ShamanVPN for secure and fast VPN service!',
+                    url: referralLink.textContent
+                });
+            } else {
+                showNotification('Use the copied link to share');
+            }
+        });
+        
+        // VPN connection simulation
+        function connectVPN() {
+            isConnected = true;
+            connectBtn.classList.add('connected');
+            btnText.innerHTML = '<span class="loading"></span> Connecting...';
+            connectionStatus.textContent = 'Connecting...';
+            
+            // Simulate connection delay
+            setTimeout(() => {
+                const selectedServer = serverSelector.value;
+                const serverIPsList = serverIPs[selectedServer];
+                const randomIP = serverIPsList[Math.floor(Math.random() * serverIPsList.length)];
+                
+                ipAddress.textContent = randomIP;
+                connectionStatus.textContent = 'Connected';
+                btnText.textContent = 'Disconnect VPN';
+                
+                // Start stats simulation
+                startTime = new Date();
+                startStatsSimulation();
+                
+                showNotification('VPN Connected Successfully');
+            }, 2000);
+        }
+        
+        function disconnectVPN() {
+            isConnected = false;
+            connectBtn.classList.remove('connected');
+            btnText.textContent = 'Connect VPN';
+            connectionStatus.textContent = 'Disconnected';
+            ipAddress.textContent = originalIP;
+            
+            // Stop stats simulation
+            stopStatsSimulation();
+            
+            showNotification('VPN Disconnected');
+        }
+        
+        function startStatsSimulation() {
+            // Reset stats
+            downloadMB = 0;
+            uploadMB = 0;
+            updateStatsDisplay();
+            
+            // Update stats every second
+            statsInterval = setInterval(() => {
+                // Simulate data transfer
+                downloadMB += Math.random() * 5;
+                uploadMB += Math.random() * 2;
+                
+                updateStatsDisplay();
+            }, 1000);
+        }
+        
+        function stopStatsSimulation() {
+            if (statsInterval) {
+                clearInterval(statsInterval);
+            }
+            
+            // Reset stats display
+            downloadStat.textContent = '0 MB';
+            uploadStat.textContent = '0 MB';
+            durationStat.textContent = '00:00';
+        }
+        
+        function updateStatsDisplay() {
+            downloadStat.textContent = Math.round(downloadMB * 10) / 10 + ' MB';
+            uploadStat.textContent = Math.round(uploadMB * 10) / 10 + ' MB';
+            
+            if (startTime) {
+                const now = new Date();
+                const diff = Math.floor((now - startTime) / 1000);
+                const minutes = Math.floor(diff / 60);
+                const seconds = diff % 60;
+                durationStat.textContent = 
+                    (minutes < 10 ? '0' : '') + minutes + ':' + 
+                    (seconds < 10 ? '0' : '') + seconds;
+            }
+        }
+        
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // PWA installation prompt
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install promotion (optional)
+            setTimeout(() => {
+                if (confirm('Install ShamanVPN for faster access?')) {
+                    deferredPrompt.prompt();
+                  deferredPrompt.userChoice.then((choiceResult) => {
+                      if (choiceResult.outcome === 'accepted') {
+                          console.log('User accepted install');
+                      }
+                      deferredPrompt = null;
+                  });
+                }
+            }, 10000);
+        });
+        
+        // Service Worker registration for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                .then((registration) => {
+                    console.log('SW registered: ', registration);
+                })
+                .catch((registrationError) => {
+                    console.log('SW registration failed: ', registrationError);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
